@@ -1,0 +1,72 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Palatte AI</title>
+    <style>
+      body{font-family:Arial,Helvetica,sans-serif;margin:24px}
+      input[type=file]{display:block;margin-bottom:12px}
+      .row{margin-bottom:12px}
+    </style>
+  </head>
+  <body>
+    <h2>Style Extractor & Generator</h2>
+    <div>
+      <h3>1) Upload 3–5 images to create a profile</h3>
+      <input id="imgs" type="file" multiple accept="image/*" />
+      <button id="create">Create Profile</button>
+      <pre id="profileOut"></pre>
+    </div>
+
+    <hr />
+    <div>
+      <h3>2) Generate images</h3>
+      <div class="row">Prompt: <input id="prompt" size="60" value="A sunny portrait of a person" /></div>
+      <div class="row">Profile ID: <input id="profileId" size="40" /></div>
+      <div class="row">Backend: <select id="backend"><option value="pillow">Pillow (local)</option><option value="sd">Stable Diffusion (diffusers)</option></select></div>
+      <div class="row">Hugging Face token (optional for SD): <input id="hf_token" type="password" size="40" placeholder="Leave empty to use server env var" /></div>
+      <div class="row">Style strength: <input id="strength" type="range" min="0" max="1" step="0.01" value="0.8" /> <span id="strengthVal">0.8</span></div>
+      <div class="row">Variations: <input id="vars" type="number" value="3" min="1" max="10" /></div>
+      <button id="gen">Generate</button>
+      <div id="genOut"></div>
+    </div>
+
+    <script>
+      document.getElementById('strength').addEventListener('input', function(e){
+        document.getElementById('strengthVal').innerText = e.target.value;
+      });
+
+      document.getElementById('create').addEventListener('click', async ()=>{
+        const input = document.getElementById('imgs');
+        if(!input.files.length){ alert('Select images'); return }
+        const fd = new FormData();
+        for (let i=0;i<input.files.length;i++) fd.append('images', input.files[i]);
+        const res = await fetch('/profiles/create', {method:'POST', body: fd});
+        const json = await res.json();
+        document.getElementById('profileOut').innerText = JSON.stringify(json, null, 2);
+        document.getElementById('profileId').value = json.id;
+      });
+
+      document.getElementById('gen').addEventListener('click', async ()=>{
+        const prompt = document.getElementById('prompt').value;
+        const profileId = document.getElementById('profileId').value;
+        const strength = document.getElementById('strength').value;
+        const vars = document.getElementById('vars').value;
+        if(!profileId){ alert('provide profile id'); return }
+        const backend = document.getElementById('backend').value;
+        const token = document.getElementById('hf_token').value;
+        const params = {prompt, profile_id: profileId, style_strength: strength, variations: vars, backend};
+        if(token) params.hf_token = token;
+        const q = new URLSearchParams(params);
+        const res = await fetch('/generate?' + q.toString(), {method:'POST'});
+        if(res.status !== 200){ const t = await res.text(); alert('Error: '+t); return }
+        const blob = await res.blob();
+        // download zip
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'generated.zip'; a.click();
+        document.getElementById('genOut').innerText = 'Downloaded generated.zip';
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+fastapi==0.95.2
+uvicorn[standard]==0.22.0
+Pillow==10.0.1
+numpy==1.26.2
+# Optional/advanced (Stable Diffusion) - install only if you plan to use SD backend
+# torch and diffusers install can be platform-specific. Example (Linux + CUDA):
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+# pip install diffusers[torch] transformers accelerate safetensors
+

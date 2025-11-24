@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# IDEs and editors
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# macOS/Windows
+.DS_Store
+Thumbs.db
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# Environment variables / secrets
+.env
+.env.*
+secrets.yml
+
+# Local data, outputs and caches
+profiles/
+outputs/
+
+generated.zip
+*.zip
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Hugging Face / model caches
+.cache/
+transformers_cache/
+diffusers-cache/
+accelerate/
+*.ckpt
+*.safetensors
+
+# Logs
+*.log
+
+# Pytest
+.pytest_cache/
+
+# Docker
+docker-compose.override.yml
